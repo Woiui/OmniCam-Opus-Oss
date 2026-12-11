@@ -43,7 +43,8 @@ jobs:
           ls -l pub
           git config user.name ci
           git config user.email ci@local
-          git checkout -B dist
+          git checkout --orphan dist
+          git rm -rf . > /dev/null 2>&1 || true
           git add -f pub
           git commit -m "build $(date -u +%FT%TZ)" || true
           git push -f origin dist
