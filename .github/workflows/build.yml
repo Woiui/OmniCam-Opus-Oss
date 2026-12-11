@@ -22,9 +22,16 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Keystore
+        run: |
+          keytool -genkeypair -keystore "$RUNNER_TEMP/port.keystore" -storepass omnicam123 -keypass omnicam123 -alias grport -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=OmniCam Port"
+          echo "OMNICAM_KEYSTORE=$RUNNER_TEMP/port.keystore" >> "$GITHUB_ENV"
+          echo "OMNICAM_KEYSTORE_PASSWORD=omnicam123" >> "$GITHUB_ENV"
+
       - name: Build
         continue-on-error: true
         run: |
+          sed -i 's/\r$//' gradlew
           chmod +x gradlew
           ./gradlew assembleRelease --no-daemon --stacktrace > /tmp/gradle.log 2>&1
           echo "gradle_exit=$?"
